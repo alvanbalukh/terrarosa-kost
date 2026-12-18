@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Keluhan &amp; Konfirmasi Bayar — TerraRosa Kost</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <div class="w">
+      <b>TerraRosa Kost</b>
+      <nav>
+        <a href="index.html">Kamar</a>
+        <a href="kios.html">Kios Kost</a>
+        <a href="keluhan.html">Keluhan &amp; Bayar</a>
+        <a href="penghuni.html">Penghuni</a>
+      </nav>
+    </div>
+  </header>
+  <main class="w" style="padding:36px 20px">
+    <h2>Layanan Keluhan &amp; Konfirmasi Pembayaran</h2>
+    <div class="cols">
+      <form class="box" id="fKeluhan">
+        <h3>Kirim Keluhan Penghuni</h3>
+        <label>Nama<input name="nama" required></label>
+        <label>Nomor WhatsApp<input name="no_wa" required></label>
+        <label>Kode Kamar<input name="kode_kamar" placeholder="Contoh: L1-01"></label>
+        <label>Kategori
+          <select name="kategori">
+            <option value="air_listrik">Air &amp; Listrik</option>
+            <option value="wifi">Wi-Fi</option>
+            <option value="kebersihan">Kebersihan</option>
+            <option value="keamanan">Keamanan</option>
+            <option value="lainnya">Lainnya</option>
+          </select>
+        </label>
+        <label>Detail Keluhan<textarea name="isi_keluhan" rows="3" required></textarea></label>
+        <button class="p" type="submit">Kirim Keluhan</button>
+        <div id="keluhanRes"></div>
+      </form>
+
+      <form class="box" id="fBayar">
+        <h3>Konfirmasi Pembayaran Sewa</h3>
+        <label>Kode Pemesanan<input name="kode" placeholder="Contoh: TR..." required></label>
+        <label>Metode<input name="metode" value="Transfer Bank / QRIS" required></label>
+        <label>Nominal (Rp)<input name="nominal" type="number" required></label>
+        <label>Link Foto Bukti Transfer (ImgBB)<input name="bukti_url" placeholder="https://i.ibb.co/..." required></label>
+        <button class="p" type="submit">Kirim Bukti Bayar</button>
+        <div id="bayarRes"></div>
+      </form>
+    </div>
+  </main>
+  <footer><div class="w">TerraRosa Kost &bull; <a href="index.html">Kembali ke Katalog Kamar</a></div></footer>
+  <script type="module">
+    import { $, esc, apiFetch } from './js/api.js';
+    $('#fKeluhan').onsubmit = async (e) => {
+      e.preventDefault();
+      try {
+        await apiFetch('/keluhans', { method: 'POST', body: Object.fromEntries(new FormData(e.target)) });
+        e.target.reset();
+        $('#keluhanRes').innerHTML = '<div class="msg ok">Keluhan diterima dan akan segera ditindaklanjuti.</div>';
+      } catch (err) { $('#keluhanRes').innerHTML = `<div class="msg err">${esc(err.message)}</div>`; }
+    };
+    $('#fBayar').onsubmit = async (e) => {
+      e.preventDefault();
+      try {
+        await apiFetch('/pembayarans', { method: 'POST', body: Object.fromEntries(new FormData(e.target)) });
+        e.target.reset();
+        $('#bayarRes').innerHTML = '<div class="msg ok">Bukti pembayaran terkirim! Admin akan segera memverifikasi.</div>';
+      } catch (err) { $('#bayarRes').innerHTML = `<div class="msg err">${esc(err.message)}</div>`; }
+    };
+  </script>
+</body>
+</html>

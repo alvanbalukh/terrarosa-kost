@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Admin TerraRosa Kost</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <div class="w">
+      <b>Admin TerraRosa Kost</b>
+      <nav>
+        <a href="#" data-m="summary">Ringkasan</a>
+        <a href="#" data-m="pemesanans">Pemesanan</a>
+        <a href="#" data-m="kamars">Kamar</a>
+        <a href="#" data-m="kios_items">Kios</a>
+        <a href="#" data-m="keluhans">Keluhan</a>
+      </nav>
+    </div>
+  </header>
+  <main class="w" style="padding:24px 20px">
+    <div id="msg" class="err"></div>
+    <div id="view"></div>
+  </main>
+  <dialog id="dg"><h3 id="dt"></h3><form id="df"><div id="ff"></div><button class="p" type="submit">Simpan</button> <button type="button" onclick="dg.close()">Batal</button></form></dialog>
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>

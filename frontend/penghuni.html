@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Akun Penghuni — TerraRosa Kost</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <div class="w">
+      <b>TerraRosa Kost</b>
+      <nav>
+        <a href="index.html">Kamar</a>
+        <a href="kios.html">Kios Kost</a>
+        <a href="keluhan.html">Keluhan &amp; Bayar</a>
+        <a href="penghuni.html">Penghuni</a>
+      </nav>
+    </div>
+  </header>
+  <main class="w" style="padding:36px 20px">
+    <h2>Portal Penghuni</h2>
+    <div id="meBox" class="box"><p>Memuat...</p></div>
+  </main>
+  <footer><div class="w">TerraRosa Kost &bull; <a href="index.html">Kembali ke Katalog Kamar</a></div></footer>
+  <script type="module">
+    import { $, rp, esc, apiFetch } from './js/api.js';
+    async function load() {
+      if (!localStorage.getItem('tr_tok')) {
+        $('#meBox').innerHTML = '<p>Silakan masuk atau daftar melalui tombol <b>Masuk</b> di halaman utama.</p><a class="btn p" href="index.html">Ke Halaman Utama</a>';
+        return;
+      }
+      try {
+        const u = await apiFetch('/me');
+        $('#meBox').innerHTML = `
+          <h3>${esc(u.nama)}</h3>
+          <p>${esc(u.email)} &bull; ${esc(u.no_wa)}</p>
+          <h4>Riwayat Pemesanan Kamar</h4>
+          ${u.orders.map((o) => `<div style="padding:8px 0;border-bottom:1px solid #eee"><b>${o.kode}</b> — ${esc(o.nama_kamar)} (${o.status}) | ${rp(o.total)}</div>`).join('') || '<p>Belum ada pemesanan.</p>'}
+          <p style="margin-top:14px"><button id="out">Keluar</button></p>`;
+        $('#out').onclick = () => { localStorage.removeItem('tr_tok'); location.reload(); };
+      } catch {
+        localStorage.removeItem('tr_tok');
+        location.reload();
+      }
+    }
+    load();
+  </script>
+</body>
+</html>

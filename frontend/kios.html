@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Kios Kost — TerraRosa Kost</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <div class="w">
+      <b>TerraRosa Kost</b>
+      <nav>
+        <a href="index.html">Kamar</a>
+        <a href="kios.html">Kios Kost</a>
+        <a href="keluhan.html">Keluhan &amp; Bayar</a>
+        <a href="penghuni.html">Penghuni</a>
+      </nav>
+    </div>
+  </header>
+  <main class="w" style="padding:36px 20px">
+    <h2>Kios &amp; Kebutuhan Harian Penghuni</h2>
+    <p>Pesan kebutuhan harian langsung dari kamar Anda.</p>
+    <div class="grid" id="kiosGrid" style="margin-top:16px"></div>
+  </main>
+  <footer><div class="w">TerraRosa Kost &bull; <a href="index.html">Kembali ke Katalog Kamar</a></div></footer>
+  <script type="module">
+    import { $, rp, esc, apiFetch } from './js/api.js';
+    const items = await apiFetch('/kios').catch(() => []);
+    $('#kiosGrid').innerHTML = items.length ? items.map((i) => `
+      <div class="card">
+        <div class="img" style="${i.gambar_url ? `background-image:url('${esc(i.gambar_url)}')` : ''}">${i.gambar_url ? '' : 'Foto belum ada'}</div>
+        <div class="b">
+          <span class="badge">${esc(i.kategori)}</span>
+          <h3>${esc(i.nama)}</h3>
+          <span class="price">${rp(i.harga)}</span>
+          <button class="p" data-id="${i.id}" data-nama="${esc(i.nama)}">Pesan ke Kamar</button>
+        </div>
+      </div>`).join('') : '<p>Belum ada item kios.</p>';
+
+    document.addEventListener('click', async (e) => {
+      const d = e.target.dataset;
+      if (!d.id) return;
+      const nama_pemesan = prompt(`Pesan ${d.nama}\nNama Anda:`);
+      if (!nama_pemesan) return;
+      const kode_kamar = prompt('Kode kamar (misal L1-01):');
+      if (!kode_kamar) return;
+      const qty = prompt('Jumlah:', '1') || '1';
+      try {
+        const r = await apiFetch('/kios-orders', { method: 'POST', body: { nama_pemesan, kode_kamar, item_id: d.id, qty } });
+        alert(`Pesanan diterima! Total: ${rp(r.total)}`);
+      } catch (err) { alert(err.message); }
+    });
+  </script>
+</body>
+</html>
