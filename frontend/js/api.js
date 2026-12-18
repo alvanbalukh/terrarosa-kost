@@ -1,5 +1,7 @@
 const DEFAULT_API_BASE =
-  window.location.port === '3001' ? '/api' : 'http://localhost:3001/api';
+  window.location.port === '3001'
+    ? '/api'
+    : 'https://backend-one-beta-29.vercel.app/api';
 
 export const API_BASE = localStorage.getItem('TR_API_BASE') || DEFAULT_API_BASE;
 export const $ = (s) => document.querySelector(s);
